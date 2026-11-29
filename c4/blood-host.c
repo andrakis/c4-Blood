@@ -58,6 +58,8 @@ static uint64_t pit_cycles;
 static int pit_divider;
 static void (*pit_callback)(void);
 static int in_pit;
+static uint64_t pit_due_ns;	// the interrupt being run: when it was due
+static uint64_t strobe_ns;	// the game's clock's last tick: when it was due
 
 static void PIT_Update (void)
 {
@@ -78,12 +80,39 @@ static void PIT_Update (void)
 #ifdef C4BLOOD_SHOW
 			bh_pits++;
 #endif
+			pit_due_ns = pit_base_ns + pit_cycles / 1193182ull * 1000000000ull
+			           + pit_cycles % 1193182ull * 1000000000ull / 1193182ull;
 			pit_callback ();
 			pit_cycles += pit_divider;
 		}
 	} else
 		pit_cycles = cycles;
 	in_pit = 0;
+}
+
+// the game's clock ticked (ClockStrobe, from the PIT's interrupt): when
+// that tick was due
+void c4blood_clock_strobe (void)
+{
+	strobe_ns = pit_due_ns;
+}
+
+// how far the clock is into its tick (1/120 s), 0 to 65535, as of the last
+// read: when played, for the view between the game's tics (view.cpp);
+// tests have 0, the game's own quarters of a tic, so their frames are B0's
+int c4blood_clock_frac (void)
+{
+#ifdef C4BLOOD_SHOW
+	if (bh_real) {
+		uint64_t tick = 1000000000ull / 120;
+		if (virt_ns <= strobe_ns)
+			return 0;
+		if (virt_ns - strobe_ns >= tick)
+			return 65535;
+		return (int)((virt_ns - strobe_ns) * 65536 / tick);
+	}
+#endif
+	return 0;
 }
 
 void c4blood_clock_read (void)

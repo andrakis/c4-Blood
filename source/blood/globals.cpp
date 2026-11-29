@@ -30,6 +30,7 @@ int gFrameTicks;
 int gFrame;
 // c4: Blood's clock, behind functions (globals.h)
 extern "C" void c4blood_clock_read(void);
+extern "C" void c4blood_clock_strobe(void);
 static int32_t gGameClock_val;
 int32_t gGameClock_get(void) { c4blood_clock_read(); return gGameClock_val; }
 void gGameClock_set(int32_t value) { gGameClock_val = value; }
@@ -171,6 +172,7 @@ void ClockStrobe(void)
     // c4: the timer interrupt; not through the read, which runs the timer
     gGameClock_val++;
     totalclock_set(gGameClock_val);
+    c4blood_clock_strobe();
 }
 
 void CLOCK_STROBE_END(void) {}

@@ -33,6 +33,14 @@ compiles.
   2; 0 turns the axis off), saved in `BLOOD.CFG` as `MouseAnalogScale0` and
   `1`, and Mouse Aiming (Blood had it only on its key). In Configure Keys,
   Delete or Backspace clears a function's keys (Blood wanted Ctrl+Delete).
+- **The view between the game's tics** (30 a second) is drawn at the
+  frame's own time: Blood placed it at one of a tic's four quarters, its
+  120 Hz clock's ticks, so at 80 frames a second the picture moved by
+  uneven steps. `viewDrawScreen` adds how far into the clock's tick the
+  frame is (`c4blood_clock_frac`, `c4/blood-host.c`; ClockStrobe notes
+  when each tick was due). Measured in play on c4pc-host, a frame's step
+  of view time strayed from its step of real time by 3.4 ms (sd); now by
+  0.16 ms. The tests have no fraction, so their frames are B0's.
 - **`test-blood`** (c4's `make test-blood`, `c4/test-blood.sh`): that build
   plays the shareware's demo loop inside C4IX as the host build (B0) does,
   every frame's checksum B0's, on its virtual clock (a test: `-sum`). c4pc's

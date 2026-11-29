@@ -2735,6 +2735,8 @@ static void UpdateDacs(int nPalette)
 
 #define TILTBUFFER 4078
 
+extern "C" int c4blood_clock_frac(void);
+
 void viewDrawScreen(void)
 {
     static int lastUpdate;
@@ -2743,7 +2745,12 @@ void viewDrawScreen(void)
     lastUpdate = gGameClock;
     if (!gPaused && (!CGameMenuMgr::Active() || gGameOptions.nGameType != GAMETYPE_0))
     {
-        gInterpolate = divscale16(gGameClock-gNetFifoClock+4, 4);
+        // c4: and how far into the clock's tick (1/120 s) it is, so that
+        // a frame is drawn at its own time, not at one of the four
+        // quarters of the game's tic; the same as Blood's divscale16(n,
+        // 4) where the fraction is 0, as it is in the tests
+        int nClock = gGameClock;
+        gInterpolate = ((nClock-gNetFifoClock+4)<<14) + (c4blood_clock_frac()>>2);
     }
     if (gInterpolate < 0 || gInterpolate > 65536)
     {
