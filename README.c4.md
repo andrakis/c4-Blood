@@ -26,6 +26,13 @@ compiles.
   every C++ unit through c4cxx and then c4lc), with c4's platform
   (`c4/blood-c4.c` and the files below), linked for C4IX by `c4-images.sh`
   with the shareware beside it, all its files, in `/usr/games/blood`.
+- **Controls** (Options > Controls; c4's additions to the game code, marked
+  `c4:`): the mouse's axes, as Shadow Warrior's menu has them. MACT moves
+  the mouse's Y three times as far as its X (`CONTROL_GetMouseDelta`), and
+  unless the mouse aims, Y walks: so Mouse X Scale and Mouse Y Scale (0 to
+  2; 0 turns the axis off), saved in `BLOOD.CFG` as `MouseAnalogScale0` and
+  `1`, and Mouse Aiming (Blood had it only on its key). In Configure Keys,
+  Delete or Backspace clears a function's keys (Blood wanted Ctrl+Delete).
 - **`test-blood`** (c4's `make test-blood`, `c4/test-blood.sh`): that build
   plays the shareware's demo loop inside C4IX as the host build (B0) does,
   every frame's checksum B0's, on its virtual clock (a test: `-sum`). c4pc's

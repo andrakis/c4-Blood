@@ -722,6 +722,9 @@ void CONFIG_WriteSetup( void )
          SCRIPT_PutNumber( scripthandle, "Controls","MouseSensitivity", gMouseSensitivity,false,false);
          SCRIPT_PutNumber( scripthandle, "Controls","MouseAiming", gMouseAiming,false,false);
          SCRIPT_PutNumber( scripthandle, "Controls","MouseAimingFlipped", gMouseAimingFlipped,false,false);
+         // c4: the axes' scales, which the Controls menu sets
+         SCRIPT_PutNumber( scripthandle, "Controls","MouseAnalogScale0", CONTROL_GetAnalogAxisScale(0),false,false);
+         SCRIPT_PutNumber( scripthandle, "Controls","MouseAnalogScale1", CONTROL_GetAnalogAxisScale(1),false,false);
          break;
       }
 

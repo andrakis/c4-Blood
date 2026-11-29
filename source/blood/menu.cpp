@@ -54,6 +54,10 @@ void SetViewBobbing(CGameMenuItemZBool *);
 void SetViewSwaying(CGameMenuItemZBool *);
 void SetMouseSensitivity(CGameMenuItemSlider *);
 void SetMouseAimFlipped(CGameMenuItemZBool *);
+void SetMouseScaleX(CGameMenuItemSlider *);
+void SetMouseScaleY(CGameMenuItemSlider *);
+void SetMouseAim(CGameMenuItemZBool *);
+void ShowControls(CGameMenuItemChain *);
 void SetTurnSpeed(CGameMenuItemSlider *);
 void ResetKeys(CGameMenuItemChain *);
 void SetMessages(CGameMenuItemZBool *);
@@ -205,7 +209,7 @@ CGameMenuItemChain itemDifficulty4("WELL DONE", 1, 0, 120, 320, 1, NULL, -1, Set
 CGameMenuItemChain itemDifficulty5("EXTRA CRISPY", 1, 0, 140, 320, 1, NULL, -1, SetDifficultyAndStart, 4);
 
 CGameMenuItemTitle itemOptionsTitle("OPTIONS", 1, 160, 20, 2038);
-CGameMenuItemChain itemOption1("CONTROLS...", 3, 0, 40, 320, 1, &menuControls);
+CGameMenuItemChain itemOption1("CONTROLS...", 3, 0, 40, 320, 1, &menuControls, -1, ShowControls);
 CGameMenuItemSlider sliderDetail("DETAIL:", 3, 66, 50, 180, gDetail, 0, 4, 1, SetDetail);
 CGameMenuItemSlider sliderGamma("GAMMA:", 3, 66, 60, 180, gGamma, 0, 15, 2, SetGamma);
 CGameMenuItemSlider sliderMusic("MUSIC:", 3, 66, 70, 180, MusicVolume, 0, 256, 48, SetMusicVol);
@@ -221,10 +225,17 @@ CGameMenuItem7EE34 itemVideoMode("VIDEO MODE...", 3, 0, 160, 320, 1);
 CGameMenuItemChain itemChainParentalLock("PARENTAL LOCK", 3, 0, 170, 320, 1, &menuParentalLock);
 
 CGameMenuItemTitle itemControlsTitle("CONTROLS", 1, 160, 20, 2038);
-CGameMenuItemSlider sliderMouseSpeed("Mouse Sensitivity:", 1, 10, 70, 300, gMouseSensitivity, 0, 0x20000, 0x1000, SetMouseSensitivity);
-CGameMenuItemZBool boolMouseFlipped("Invert Mouse Aim:", 1, 10, 90, 300, gMouseAimingFlipped, SetMouseAimFlipped);
-CGameMenuItemSlider sliderTurnSpeed("Key Turn Speed:", 1, 10, 110, 300, gTurnSpeed, 64, 128, 4, SetTurnSpeed);
-CGameMenuItemChain itemChainKeyList("Configure Keys...", 1, 0, 130, 320, 1, &menuKeys);
+// c4: the mouse's axes, as Shadow Warrior's menu has them: MACT moves Y
+// three times as far as X (CONTROL_GetMouseDelta), and Y walks unless the
+// mouse aims, so each axis has its scale (MouseAnalogScale0 and 1 in
+// BLOOD.CFG, 0 to 2) and mouse aiming is here as well as on its key
+CGameMenuItemSlider sliderMouseSpeed("Mouse Sensitivity:", 1, 10, 45, 300, gMouseSensitivity, 0, 0x20000, 0x1000, SetMouseSensitivity);
+CGameMenuItemSlider sliderMouseScaleX("Mouse X Scale:", 1, 10, 60, 300, 0x10000, 0, 0x20000, 0x1000, SetMouseScaleX);
+CGameMenuItemSlider sliderMouseScaleY("Mouse Y Scale:", 1, 10, 75, 300, 0x10000, 0, 0x20000, 0x1000, SetMouseScaleY);
+CGameMenuItemZBool boolMouseAim("Mouse Aiming:", 1, 10, 90, 300, 0, SetMouseAim);
+CGameMenuItemZBool boolMouseFlipped("Invert Mouse Aim:", 1, 10, 105, 300, gMouseAimingFlipped, SetMouseAimFlipped);
+CGameMenuItemSlider sliderTurnSpeed("Key Turn Speed:", 1, 10, 120, 300, gTurnSpeed, 64, 128, 4, SetTurnSpeed);
+CGameMenuItemChain itemChainKeyList("Configure Keys...", 1, 0, 140, 320, 1, &menuKeys);
 CGameMenuItemChain itemChainKeyReset("Reset Keys...", 1, 0, 160, 320, 1, &menuKeys, -1, ResetKeys);
 
 CGameMenuItemTitle itemMessagesTitle("MESSAGES", 1, 160, 20, 2038);
@@ -365,6 +376,9 @@ void SetupControlsMenu(void)
 #endif
     menuControls.Add(&itemControlsTitle, 0);
     menuControls.Add(&sliderMouseSpeed, 1);
+    menuControls.Add(&sliderMouseScaleX, 0);
+    menuControls.Add(&sliderMouseScaleY, 0);
+    menuControls.Add(&boolMouseAim, 0);
     menuControls.Add(&boolMouseFlipped, 0);
     menuControls.Add(&sliderTurnSpeed, 0);
     menuControls.Add(&itemChainKeyList, 0);
@@ -851,6 +865,30 @@ void SetMouseSensitivity(CGameMenuItemSlider *pItem)
 {
     gMouseSensitivity = pItem->at24;
     CONTROL_SetMouseSensitivity(gMouseSensitivity);
+}
+
+// c4: the Controls menu shows the axes' scales and mouse aiming as they
+// are now (the Mouse_Aiming key turns it on and off in the game)
+void ShowControls(CGameMenuItemChain *)
+{
+    sliderMouseScaleX.at24 = ClipRange(CONTROL_GetAnalogAxisScale(0), sliderMouseScaleX.at28, sliderMouseScaleX.at2c);
+    sliderMouseScaleY.at24 = ClipRange(CONTROL_GetAnalogAxisScale(1), sliderMouseScaleY.at28, sliderMouseScaleY.at2c);
+    boolMouseAim.at20 = gMouseAim;
+}
+
+void SetMouseScaleX(CGameMenuItemSlider *pItem)
+{
+    CONTROL_SetAnalogAxisScale(0, pItem->at24);
+}
+
+void SetMouseScaleY(CGameMenuItemSlider *pItem)
+{
+    CONTROL_SetAnalogAxisScale(1, pItem->at24);
+}
+
+void SetMouseAim(CGameMenuItemZBool *pItem)
+{
+    gMouseAim = pItem->at20;
 }
 
 void SetMouseAimFlipped(CGameMenuItemZBool *pItem)

@@ -1258,11 +1258,11 @@ BOOL CGameMenuItemKeyList::Event(CGameMenuEvent &event)
             at20(this);
         Scan();
         break;
+    case 9:
     case 10:
-        if (keystatus[bsc_LCtrl] || keystatus[bsc_RCtrl])
-        {
-            CONTROL_MapKey(at30, 0, 0);
-        }
+        // c4: Delete or Backspace clears the function's keys (Blood's
+        // wanted Ctrl with Delete, which said nothing of it)
+        CONTROL_MapKey(at30, 0, 0);
         break;
     default:
         r = CGameMenuItem::Event(event);
