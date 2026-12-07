@@ -122,15 +122,56 @@ void dk_win_close (void)
 	}
 }
 
+static int bp_found (const char *name)
+{
+	FILE *f;
+	if ((f = fopen (name, "rb")) == 0)
+		return 0;
+	fclose (f);
+	return 1;
+}
+
+#ifdef C4BLOOD_REG
+// bloodreg, the registered game (Blood 1.11), plays the person's own
+// files: where BLOOD.RFF is, here (a test's run directory) or else in
+// /home/blood or /home, where the page's Uploads put them. Their files
+// bring their own setup, or c4's is put beside them: the effects on the
+// card, the music on its OPL (c4/BLOOD.CFG, /usr/games/blood's).
+static void bp_setup (void)
+{
+	FILE *in, *out;
+	char buf[1024];
+	int n;
+	if (bp_found ("BLOOD.CFG") || (in = fopen ("/usr/games/blood/BLOOD.CFG", "rb")) == 0)
+		return;
+	if ((out = fopen ("BLOOD.CFG", "wb")) != 0) {
+		while ((n = fread (buf, 1, sizeof buf, in)) > 0)
+			fwrite (buf, 1, n, out);
+		fclose (out);
+	}
+	fclose (in);
+}
+
+void bp_chdir (void)
+{
+	if (bp_found ("BLOOD.RFF") || (chdir ("/home/blood") == 0 && bp_found ("BLOOD.RFF")) ||
+	    (chdir ("/home") == 0 && bp_found ("BLOOD.RFF"))) {
+		bp_setup ();
+		return;
+	}
+	printf ("bloodreg plays your own Blood 1.11 (the registered game): put its files --\n"
+		"BLOOD.RFF, GUI.RFF, SOUNDS.RFF, BLOOD.INI, SURFACE.DAT, TABLES.DAT, VOXEL.DAT\n"
+		"and the TILES*.ART files -- in /home/blood (the page's Uploads, or FTP),\n"
+		"then start it again. Blood 1.00 needs Monolith's 1.11 upgrade first (r0011.exe).\n");
+	exit (1);
+}
+#else
 // the game reads its files from the current directory: C4IX's Go menu
 // starts it in a Terminal, wherever that is, so it goes to its own,
 // /usr/games/blood, unless the directory it is in has the game
 void bp_chdir (void)
 {
-	FILE *f;
-	if ((f = fopen ("BLOOD.RFF", "rb")) != 0) {
-		fclose (f);
-		return;
-	}
-	chdir ("/usr/games/blood");
+	if (!bp_found ("BLOOD.RFF"))
+		chdir ("/usr/games/blood");
 }
+#endif

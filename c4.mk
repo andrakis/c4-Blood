@@ -20,6 +20,12 @@ blood-objs: .blood/c4_blood-c4.c4o
 .blood/c4_blood-c4.c4o: $(BLOOD_SRCS) $(BLOOD)/c4/c4-objs.sh c4cxx $(C4LC_LISP) .img_g | $(LC32_BIN)
 	@LC="$(call lc32,-c 400000) $(IMG_G)" bash $(BLOOD)/c4/c4-objs.sh
 PHONY += blood-objs
+# bloodreg: the registered game, Blood 1.11 (BR111A), which plays the
+# person's own files (c4-objs.sh's BLOOD_REG=1, into .blood-reg)
+blood-reg-objs: .blood-reg/c4_blood-c4.c4o
+.blood-reg/c4_blood-c4.c4o: $(BLOOD_SRCS) $(BLOOD)/c4/c4-objs.sh c4cxx $(C4LC_LISP) .img_g | $(LC32_BIN)
+	@BLOOD_REG=1 LC="$(call lc32,-c 400000) $(IMG_G)" bash $(BLOOD)/c4/c4-objs.sh
+PHONY += blood-reg-objs
 
 # The data, which is not in the repository: Monolith's shareware episode,
 # version 1.11, as it was distributed (c4/fetch-shareware.sh: checked by
@@ -56,5 +62,5 @@ test-blood: blood-data c4bb-images .blood/test/acceltest.c4r
 	@BLOOD_DIR=$(abspath $(BLOOD)) BLOOD_RUN=$(abspath $(BLOOD_DATA)) bash $(BLOOD)/c4/test-blood.sh $(BLOOD_FRAMES)
 PHONY += test-blood
 
-GAME_OBJS  += blood-objs
+GAME_OBJS  += blood-objs blood-reg-objs
 GAME_TESTS += test-blood

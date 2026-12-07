@@ -52,6 +52,9 @@ static void bh_args (void)
 	bh_real = !bh_test ();
 	show = bh_real || want_show;
 	ms0 = bp_ms ();
+	// where the game's files are, for a system that starts it elsewhere
+	// (bloodreg: the person's own, or a word on where to put them)
+	bp_chdir ();
 	// the 64-bit arithmetic by Shadow Warrior's accelerators, and the
 	// engine's drawing loops by Blood's own (c4/inc/c4accel.h), where the
 	// machine has them: played or a test, which then holds them to B0
@@ -61,8 +64,6 @@ static void bh_args (void)
 		bp_init (want_window);
 	if (bh_real)
 		bs_init ();
-	// where the game's files are, for a system that starts it elsewhere
-	bp_chdir ();
 }
 
 static uint32_t last_ms;

@@ -12,6 +12,10 @@
 #                       savers join)
 #   .blood/plat/*.c4o   blood-c4ix.c and blood-bare.c, one for each system
 #
+# BLOOD_REG=1 builds the registered game, Blood 1.11 (BR111A), into
+# .blood-reg the same way, with C4BLOOD_REG: bloodreg, which plays the
+# person's own files (blood-c4ix.c's bp_chdir).
+#
 # LC is the c4lc command (lc32, with c4's image flags), JOBS how many at once.
 # Each unit is a wrapper in .blood/c that includes c4/inc/c4blood.h and then
 # the unit, by its path from c4's root (-I .), as host.sh's -include does.
@@ -23,10 +27,11 @@ case $VER in
 	*) QT=QT111A ;;
 esac
 O=.blood
-mkdir -p $O/plat $O/c
 LC="${LC:?LC: the c4lc command} -O -fno-builtin -c -conforming -funsigned-char"
 WF="-fshort-enums -mms-bitfields"
 DEF="-D __C4__ -D C4BLOOD -D C4BLOOD_C4 -D MAPEDIT=0"
+if [ "${BLOOD_REG:-}" = 1 ]; then VER=BR111A QT=QT111A O=.blood-reg DEF="$DEF -D C4BLOOD_REG"; fi
+mkdir -p $O/plat $O/c
 GINC="-I $B/blood -I $B/blood/qtools/include -I $B/build -I $B/mact -I $B/audiolib"
 LIBC="-I src/c4ix/libc/include -I src/c4ix/include -I libjs/guest"
 # chocolate-blood's engine, MACT and audiolib (but FX_MAN.C and MultiVoc,
