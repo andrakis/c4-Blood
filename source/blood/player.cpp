@@ -1301,7 +1301,16 @@ static void ProcessInput(PLAYER *pPlayer)
                 if (pPlayer->at1fe > 360)
                     seqSpawn(pPlayer->pDudeInfo->seqStartID+14, 3, pPlayer->pSprite->extra, nPlayerSurviveClient);
             }
-            else if (seqGetStatus(3, pPlayer->pSprite->extra) < 0)
+            // c4: not for a sprite already deleted. While a demo plays, the
+            // first Use's restart is not taken (CDemo::Playback never looks
+            // at gStartNewGame), the corpse's sequence ends and deletes the
+            // sprite (seqProcess, kSeqFlag1), and a second Use posted the
+            // deleted sprite: ERROR (7468) actor.cpp, actPostSprite's
+            // statnum check, in the registered 1.11's BLOOD000.DEM (E2M3,
+            // the player blows himself up), which DOS plays to its end
+            // (the user, 2026-12-07). Only a demo gets here: a game takes
+            // the first Use's restart.
+            else if (pPlayer->pSprite->statnum < kMaxStatus && seqGetStatus(3, pPlayer->pSprite->extra) < 0)
             {
                 if (pPlayer->pSprite)
                     pPlayer->pSprite->type = 426;
