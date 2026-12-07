@@ -1955,6 +1955,14 @@ int32_t setgamemode(char davidoption, int32_t daxdim, int32_t daydim)
 {
 	int32_t i, j, k, ostereomode;
 
+#ifdef C4BLOOD
+	// c4: mode 2 copied each frame into the VGA's memory at 0xa0000
+	// (nextpage's copybuf), which c4 has not: a page fault. Blood takes it
+	// from a person's BLOOD.CFG (ScreenMode = 2, the DOS setup's "VGA") and
+	// from Video Mode's standard 320x200 (menu.cpp). Mode 1 at 320x200 is
+	// the same picture, put on c4's display as the shareware's has it.
+	if (davidoption == 2) { davidoption = 1; daxdim = 320; daydim = 200; }
+#endif
 	if ((qsetmode == 200) && (vidoption == davidoption) && (xdim == daxdim) && (ydim == daydim))
 		return(0);
 	vidoption = davidoption; xdim = daxdim; ydim = daydim;
