@@ -28,6 +28,8 @@
 #include <string.h>
 #include <stdint.h>
 #include "FX_MAN.H"
+#include "MUSIC.H"	// songposition, which MIDI.H uses
+#include "MIDI.H"
 #include "sound.h"
 #include "snd.h"
 #include "blood-plat.h"
@@ -56,6 +58,51 @@ int Blaster_GetDmaCount (void) { return 0; }
 int Blaster_GetDmaPos (void) { return 0; }
 int Blaster_GetVolume (void) { return 255; }
 void Blaster_SetVolume (int vol) { (void)vol; }
+
+// ---- General MIDI, on the card's MIDI port ----
+
+// MUSIC.C's General MIDI devices (MusicDevice 4, as a person's own
+// BLOOD.CFG may have it): the card's MIDI port stands where the MPU-401
+// was, when it has a synth (the page's SoundFont, or Web MIDI: snd_caps'
+// SND_HAS_MIDI), each event a message on the card's stream, as Duke Nukem
+// 3D's duke-snd.c has it. Without one, MUSIC.C plays the AdLib's instead.
+static void gm_noteoff (int ch, int key, int vel) { snd_midi (0x80 | ch, key, vel); }
+static void gm_noteon (int ch, int key, int vel) { snd_midi (0x90 | ch, key, vel); }
+static void gm_polyaftertouch (int ch, int key, int pressure) { snd_midi (0xa0 | ch, key, pressure); }
+static void gm_controlchange (int ch, int number, int value) { snd_midi (0xb0 | ch, number, value); }
+static void gm_programchange (int ch, int program) { snd_midi (0xc0 | ch, program, 0); }
+static void gm_channelaftertouch (int ch, int pressure) { snd_midi (0xd0 | ch, pressure, 0); }
+static void gm_pitchbend (int ch, int lsb, int msb) { snd_midi (0xe0 | ch, lsb, msb); }
+static char gm_on[6] = { (char) 0xf0, 0x7e, 0x7f, 0x09, 0x01, (char) 0xf7 };	// General MIDI System On
+
+int c4_midi_init (midifuncs *f)
+{
+	if (!card || !(snd_caps () & SND_HAS_MIDI))
+		return 0;
+	snd_midi_bytes (gm_on, sizeof gm_on);
+	memset (f, 0, sizeof *f);
+	f->NoteOff = gm_noteoff;
+	f->NoteOn = gm_noteon;
+	f->PolyAftertouch = gm_polyaftertouch;
+	f->ControlChange = gm_controlchange;
+	f->ProgramChange = gm_programchange;
+	f->ChannelAftertouch = gm_channelaftertouch;
+	f->PitchBend = gm_pitchbend;
+	return 1;
+}
+
+// every channel's notes off and its controllers reset, as MPU_Reset left
+// the synth
+void c4_midi_off (void)
+{
+	int ch;
+	if (!card || !(snd_caps () & SND_HAS_MIDI))
+		return;
+	for (ch = 0; ch < 16; ch++) {
+		snd_midi (0xb0 | ch, 123, 0);
+		snd_midi (0xb0 | ch, 121, 0);
+	}
+}
 
 // ---- the AdLib, and the music's timer ----
 

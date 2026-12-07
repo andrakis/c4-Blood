@@ -63,6 +63,10 @@ static task     *MUSIC_FadeTask = NULL;
 int MUSIC_InitAWE32( midifuncs *Funcs );
 int MUSIC_InitFM( int card, midifuncs *Funcs );
 int MUSIC_InitMidi( int card, midifuncs *Funcs, int Address );
+#ifdef C4BLOOD_C4
+int  c4_midi_init( midifuncs *Funcs );   // c4/blood-snd.c
+void c4_midi_off( void );
+#endif
 int MUSIC_InitGUS( midifuncs *Funcs );
 
 #define MUSIC_SetErrorCode( status ) \
@@ -220,7 +224,20 @@ int MUSIC_Init
       case SoundCanvas :
       case WaveBlaster :
       case SoundScape :
+#ifdef C4BLOOD_C4
+         // c4: the card's MIDI port stands where the MPU-401 was, when it
+         // has a General MIDI synth (blood-snd.c); without one the music
+         // is the AdLib's, on the card's OPL, rather than none at all
+         if ( c4_midi_init( &MUSIC_MidiFunctions ) )
+            {
+            MIDI_SetMidiFuncs( &MUSIC_MidiFunctions );
+            break;
+            }
+         MUSIC_SoundDevice = Adlib;
+         status = MUSIC_InitFM( Adlib, &MUSIC_MidiFunctions );
+#else
          status = MUSIC_InitMidi( SoundCard, &MUSIC_MidiFunctions, Address );
+#endif
          break;
 
 #if 0
@@ -281,7 +298,11 @@ int MUSIC_Shutdown
       case GenMidi :
       case SoundCanvas :
       case SoundScape :
+#ifdef C4BLOOD_C4
+         c4_midi_off();
+#else
          MPU_Reset();
+#endif
          break;
 
       case WaveBlaster :
