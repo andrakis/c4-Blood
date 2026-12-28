@@ -18,6 +18,7 @@
 #include "window.h"
 #include <unistd.h>
 #include "blood-plat.h"
+#include <c4games.h>     // c4_gamedir: a user's saves in ~/.local/share/games (plan-nonroot NR9)
 
 int unice (int id, int nice);		// libc4ix (c4ix_user.h)
 enum { DK_NICE = -5 };
@@ -171,7 +172,8 @@ void bp_chdir (void)
 // /usr/games/blood, unless the directory it is in has the game
 void bp_chdir (void)
 {
+	// (anyone but root: ~/.local/share/games/blood: c4_gamedir, plan-nonroot NR9)
 	if (!bp_found ("BLOOD.RFF"))
-		chdir ("/usr/games/blood");
+		chdir (c4_gamedir ("blood"));
 }
 #endif
