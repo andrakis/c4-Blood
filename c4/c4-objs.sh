@@ -57,7 +57,14 @@ PLAT_UNITS="blood-c4ix blood-bare"
 HDRS=$(ls -t $B/blood/*.h $B/blood/qtools/include/*.h $B/build/*.h $B/mact/*.H $B/audiolib/*.H \
 	$C/inc/*.h $C/inc/SDL3/*.h $C/c4inc/*.h $C/*.h $C/blood-host.c src/c4ix/libc/include/*.h libjs/guest/gui.[ch] \
 	libjs/guest/snd.[ch] src/c4ix/include/*.h 2>/dev/null | head -1)
-stale () { [ ! -s $1 ] || [ $2 -nt $1 ] || [ $HDRS -nt $1 ] || [ ./c4cxx -nt $1 ] || [ src/c4sp/lisp/c4lc.lisp -nt $1 ]; }
+# the newest of the compilers and what they are made from: a unit older than
+# it is built again. c4lc is many files (c4lc*.lisp, with c4r.lisp and
+# c4opt.lisp), LC runs it as c4sc-host32 or c4sp32, and c4cxx turns the C++
+# into C first. Counting c4lc.lisp alone left every unit in place after a
+# change to c4lc-gen.lisp, say, so a build had the old compiler's objects
+TOOLS=$(ls -t src/c4sp/lisp/c4lc*.lisp src/c4sp/lisp/c4r.lisp src/c4sp/lisp/c4opt.lisp \
+	c4sc-host32 c4sc-host c4sp32 c4cxx 2>/dev/null | head -1)
+stale () { [ ! -s $1 ] || [ $2 -nt $1 ] || [ $HDRS -nt $1 ] || [ $TOOLS -nt $1 ]; }
 
 # one job: KIND OBJECT SOURCE, the flags in the environment's F
 unit () {
